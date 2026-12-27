@@ -39,30 +39,50 @@ ban/unban behavior.
 ### Installation
 
 Run these commands on a test server or virtual machine first. If you already
-have `/etc/fail2ban/jail.local`, back it up and review your existing settings
-before replacing or merging the example.
+have `/etc/fail2ban/jail.local`, the commands make a timestamped backup.
+Review the existing settings before replacing or merging them.
 
 ```bash
 sudo apt update
-sudo apt install fail2ban git
-
-git clone https://github.com/DevMonight/Setting-Fail2ban.git
-cd Setting-Fail2ban
+sudo apt install fail2ban nano
 
 if [ -f /etc/fail2ban/jail.local ]; then
   sudo cp -a /etc/fail2ban/jail.local "/etc/fail2ban/jail.local.bak.$(date +%F-%H%M%S)"
 fi
-sudo install -m 0644 jail.local /etc/fail2ban/jail.local
+sudo nano /etc/fail2ban/jail.local
+```
+
+Paste this configuration into the editor. Before saving, add your trusted
+management IP address or network to `ignoreip`; the example only ignores
+loopback addresses.
+
+```ini
+[DEFAULT]
+ignoreip = 127.0.0.1/8 ::1
+bantime = 7d
+findtime = 1m
+maxretry = 3
+
+[sshd]
+enabled = true
+backend = systemd
+port = ssh
+maxretry = 3
+findtime = 1m
+bantime = 1d
+```
+
+Save and exit Nano (`Ctrl+O`, `Enter`, `Ctrl+X`), then validate and start
+Fail2ban:
+
+```bash
 sudo fail2ban-client -t
 sudo systemctl enable --now fail2ban
 sudo systemctl restart fail2ban
 ```
 
-Before applying this configuration to a remote server, add your trusted
-management IP address or network to `ignoreip` in `jail.local`. The example
-only ignores loopback addresses. Keep an existing SSH session open and verify
-that you can connect from a second session; an incorrect allowlist or jail
-configuration can lock you out.
+Keep an existing SSH session open and verify that you can connect from a
+second session; an incorrect allowlist or jail configuration can lock you out.
 
 ### Verify
 
@@ -138,30 +158,52 @@ Fail2ban — это один из уровней защиты, а не заме�
 ### Установка
 
 Сначала выполните настройку на тестовом сервере или виртуальной машине. Если
-файл `/etc/fail2ban/jail.local` уже существует, сохраните его копию и проверьте
-текущие параметры перед заменой или объединением с примером.
+файл `/etc/fail2ban/jail.local` уже существует, команды создадут его резервную
+копию с датой и временем. Перед заменой или объединением проверьте текущие
+параметры.
 
 ```bash
 sudo apt update
-sudo apt install fail2ban git
-
-git clone https://github.com/DevMonight/Setting-Fail2ban.git
-cd Setting-Fail2ban
+sudo apt install fail2ban nano
 
 if [ -f /etc/fail2ban/jail.local ]; then
   sudo cp -a /etc/fail2ban/jail.local "/etc/fail2ban/jail.local.bak.$(date +%F-%H%M%S)"
 fi
-sudo install -m 0644 jail.local /etc/fail2ban/jail.local
+sudo nano /etc/fail2ban/jail.local
+```
+
+Вставьте в редактор эту конфигурацию. Перед сохранением добавьте доверенный
+IP-адрес или сеть администрирования в `ignoreip`; в примере исключены только
+loopback-адреса.
+
+```ini
+[DEFAULT]
+ignoreip = 127.0.0.1/8 ::1
+bantime = 7d
+findtime = 1m
+maxretry = 3
+
+[sshd]
+enabled = true
+backend = systemd
+port = ssh
+maxretry = 3
+findtime = 1m
+bantime = 1d
+```
+
+Сохраните файл и выйдите из Nano (`Ctrl+O`, `Enter`, `Ctrl+X`), затем
+проверьте конфигурацию и запустите Fail2ban:
+
+```bash
 sudo fail2ban-client -t
 sudo systemctl enable --now fail2ban
 sudo systemctl restart fail2ban
 ```
 
-Перед установкой на удалённый сервер добавьте доверенный IP-адрес или сеть,
-с которых вы подключаетесь для администрирования, в `ignoreip` файла
-`jail.local`. В примере исключены только loopback-адреса. Не закрывайте
-текущую SSH-сессию, пока не проверите подключение во втором окне: ошибка в
-списке исключений или настройке jail может заблокировать вам доступ.
+Не закрывайте текущую SSH-сессию, пока не проверите подключение во втором
+окне: ошибка в списке исключений или настройке jail может заблокировать вам
+доступ.
 
 ### Проверка
 
