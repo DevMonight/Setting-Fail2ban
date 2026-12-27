@@ -1,13 +1,13 @@
 [DEFAULT]
-# You're local ip. Fail2ban never ban this.
-ignoreip = 127.0.0.1/8 ::1 
+# Add trusted management addresses here to avoid locking yourself out.
+ignoreip = 127.0.0.1/8 ::1
 
-# Default setting ban (Can you castomize it for you)
+# Default values for jails unless overridden below.
 bantime  = 7d
 findtime = 1m
 maxretry = 3
 
-# Setting sshd service
+# Protect SSH using systemd logs.
 [sshd]
 enabled = true
 backend = systemd
@@ -15,4 +15,3 @@ port = ssh
 maxretry = 3
 findtime = 1m
 bantime = 1d
-# Setting nginx service
